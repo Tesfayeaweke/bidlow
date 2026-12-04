@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HOWLOW</string>
+    <string name="tagline">Lowest Unique Bid Auction · Bid small, stay unique, win flagship prizes.</string>
+
+    <string name="sign_in">Sign In</string>
+    <string name="create_account">Create Account</string>
+    <string name="phone_number">Phone Number</string>
+    <string name="full_name">Full Name</string>
+    <string name="pin_label">PIN (4–6 Digits)</string>
+    <string name="otp_label">SMS Verification Code</string>
+    <string name="send_otp">Send SMS OTP</string>
+    <string name="resend_otp">Resend OTP</string>
+    <string name="age_gate_label">I confirm I am 18 years or older and located in Ethiopia.</string>
+    <string name="continue_to_howlow">Continue to HOWLOW</string>
+    <string name="register_cta">Verify &amp; Create Account</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_transactions">Transactions</string>
+    <string name="nav_auctions">Auctions</string>
+    <string name="nav_profile">Profile</string>
+
+    <string name="total_balance">Total Balance</string>
+    <string name="prizes_by_category">Prizes by Category</string>
+    <string name="view_all">View all →</string>
+    <string name="etb_prizes">ETB Prizes</string>
+    <string name="filter_all">All</string>
+    <string name="filter_phones">Phones</string>
+    <string name="filter_laptops">Laptops</string>
+    <string name="filter_bajaj">Bajaj</string>
+    <string name="filter_soon">Soon</string>
+
+    <string name="transactions_title">Transactions</string>
+    <string name="search_transactions">Search transactions…</string>
+    <string name="no_transactions">No matching bids or transactions yet.</string>
+
+    <string name="live_auctions">Live Auctions</string>
+    <string name="live_auctions_sub">Submit the lowest unique ETB bid to win</string>
+    <string name="top_up_short">+ Top Up</string>
+    <string name="worth_label">Worth</string>
+    <string name="ticket_fee_label">Ticket Fee</string>
+    <string name="total_bids_label">Total Bids</string>
+    <string name="place_secret_bid">Place Secret Bid</string>
+    <string name="view_winner_audit">View Winner &amp; Audit Log</string>
+    <string name="closed_badge">Closed</string>
+
+    <string name="allowed_bid_range">Allowed Bid Range</string>
+    <string name="enter_secret_bid">Enter Secret Bid (ETB)</string>
+    <string name="submit_secret_bid">Submit Secret Bid</string>
+    <string name="your_bids_on_item">Your bids on this item</string>
+    <string name="unique_badge">UNIQUE</string>
+    <string name="taken_badge">TAKEN</string>
+
+    <string name="provably_fair_result">Provably Fair Result</string>
+    <string name="audit_hash_label">SHA-256 Audit Hash</string>
+    <string name="bid_distribution_label">Audit Distribution</string>
+
+    <string name="available_balance">Available Balance</string>
+    <string name="add_credits_cta">Add Credits (Telebirr / Chapa / M-Pesa)</string>
+    <string name="top_up_credits">Top Up Credits</string>
+    <string name="provably_fair_status">Provably Fair &amp; Connection</string>
+    <string name="language_label">Language / ቋንቋ</string>
+    <string name="log_out">Log Out</string>
+    <string name="verified_18_badge">18+ Verified · Ethiopia</string>
+    <string name="retry">Retry</string>
+</resources>

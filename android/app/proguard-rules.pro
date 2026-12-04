@@ -1,0 +1,2 @@
+-keep class et.howlow.app.core.network.** { *; }
+-keepattributes Signature, InnerClasses, EnclosingMethod

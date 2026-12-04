@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HOWLOW</string>
+    <string name="tagline">ዝቅተኛው ልዩ ጨረታ · ትንሽ ይጫረቱ፣ ልዩ ይሁኑ፣ ሽልማቶችን ያሸንፉ።</string>
+
+    <string name="sign_in">ይግቡ</string>
+    <string name="create_account">መለያ ይክፈቱ</string>
+    <string name="phone_number">ስልክ ቁጥር</string>
+    <string name="full_name">ሙሉ ስም</string>
+    <string name="pin_label">ሚስጥር ቁጥር (4–6 አሃዝ)</string>
+    <string name="otp_label">የኤስኤምኤስ ማረጋገጫ ኮድ</string>
+    <string name="send_otp">ኮድ ላክ</string>
+    <string name="resend_otp">ኮድ እንደገና ላክ</string>
+    <string name="age_gate_label">ዕድሜዬ 18+ መሆኑን እና ኢትዮጵያ ውስጥ መሆኔን አረጋግጣለሁ።</string>
+    <string name="continue_to_howlow">ወደ HOWLOW ይቀጥሉ</string>
+    <string name="register_cta">ያረጋግጡ እና ይመዝገቡ</string>
+
+    <string name="nav_home">መነሻ</string>
+    <string name="nav_transactions">ግብይቶች</string>
+    <string name="nav_auctions">ጨረታዎች</string>
+    <string name="nav_profile">መገለጫ</string>
+
+    <string name="total_balance">ጠቅላላ ቀሪ ሂሳብ</string>
+    <string name="prizes_by_category">ሽልማቶች በምድብ</string>
+    <string name="view_all">ሁሉንም ይመልከቱ →</string>
+    <string name="etb_prizes">የብር ሽልማቶች</string>
+    <string name="filter_all">ሁሉም</string>
+    <string name="filter_phones">ስልኮች</string>
+    <string name="filter_laptops">ላፕቶፖች</string>
+    <string name="filter_bajaj">ባጃጅ</string>
+    <string name="filter_soon">በቅርቡ</string>
+
+    <string name="transactions_title">ግብይቶች</string>
+    <string name="search_transactions">ግብይቶችን ይፈልጉ…</string>
+    <string name="no_transactions">እስካሁን ምንም ግብይቶች የሉም።</string>
+
+    <string name="live_auctions">ቀጥታ ጨረታዎች</string>
+    <string name="live_auctions_sub">ለማሸነፍ ዝቅተኛውን ልዩ የብር ጨረታ ያስገቡ</string>
+    <string name="top_up_short">+ ክፍያ ሙላ</string>
+    <string name="worth_label">ዋጋ</string>
+    <string name="ticket_fee_label">የጨረታ ክፍያ</string>
+    <string name="total_bids_label">ጠቅላላ ጨረታዎች</string>
+    <string name="place_secret_bid">ሚስጥራዊ ጨረታ አስገባ</string>
+    <string name="view_winner_audit">አሸናፊ እና ኦዲት ይመልከቱ</string>
+    <string name="closed_badge">ተዘግቷል</string>
+
+    <string name="allowed_bid_range">የተፈቀደ የጨረታ ክልል</string>
+    <string name="enter_secret_bid">ሚስጥራዊ ጨረታ ያስገቡ (ETB)</string>
+    <string name="submit_secret_bid">ጨረታ አስገባ</string>
+    <string name="your_bids_on_item">በዚህ ዕቃ ላይ የእርስዎ ጨረታዎች</string>
+    <string name="unique_badge">ልዩ (UNIQUE)</string>
+    <string name="taken_badge">ተይዟል (TAKEN)</string>
+
+    <string name="provably_fair_result">ሊረጋገጥ የሚችል ፍትሃዊ ውጤት</string>
+    <string name="audit_hash_label">SHA-256 የኦዲት ሃሽ</string>
+    <string name="bid_distribution_label">የጨረታ ስርጭት</string>
+
+    <string name="available_balance">ያለ ቀሪ ሂሳብ</string>
+    <string name="add_credits_cta">ክሬዲት ይሙሉ (Telebirr / Chapa / M-Pesa)</string>
+    <string name="top_up_credits">ክሬዲት ይሙሉ</string>
+    <string name="provably_fair_status">ፍትሃዊነት እና ግንኙነት</string>
+    <string name="language_label">ቋንቋ / Language</string>
+    <string name="log_out">ውጣ</string>
+    <string name="verified_18_badge">18+ የተረጋገጠ · ኢትዮጵያ</string>
+    <string name="retry">እንደገና ሞክር</string>
+</resources>
