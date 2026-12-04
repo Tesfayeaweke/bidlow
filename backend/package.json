@@ -25,7 +25,7 @@
     "@types/bcryptjs": "^2.4.6",
     "@types/express": "^5.0.0",
     "@types/jsonwebtoken": "^9.0.7",
-    "@types/node": "^22.10.5",
+    "@types/node": "^26.6.11",
     "@types/pg": "^8.11.10",
     "@types/ws": "^8.5.14",
     "tsx": "^4.19.2",
