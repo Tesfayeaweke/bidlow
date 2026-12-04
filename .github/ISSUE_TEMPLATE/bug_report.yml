@@ -1,0 +1,31 @@
+name: Bug Report
+description: Report a bug in backend ledger, Redis Lua bidding, Android UI, or CI
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - backend/migrations
+        - backend/lua
+        - backend/src
+        - android
+        - tests
+        - CI/CD
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and expected vs actual behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce / failing test case
+    validations:
+      required: true

@@ -1,0 +1,11 @@
+# Default repository owner aligned with AGENTS.md workspace governance
+* @Tesfayeaweke
+
+# Domain ownership paths
+/prototype/ @Tesfayeaweke
+/backend/migrations/ @Tesfayeaweke
+/backend/lua/ @Tesfayeaweke
+/backend/src/ @Tesfayeaweke
+/android/ @Tesfayeaweke
+/tests/ @Tesfayeaweke
+/.github/ @Tesfayeaweke

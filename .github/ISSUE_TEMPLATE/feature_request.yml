@@ -1,0 +1,19 @@
+name: Feature Request
+description: Propose a new feature or enhancement aligned with AGENTS.md
+title: "[Feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature Summary
+      description: What capability should be added or improved?
+    validations:
+      required: true
+  - type: checkboxes
+    id: compliance
+    attributes:
+      label: Governance Check
+      options:
+        - label: Compatible with AGENTS.md (no Google Play Billing, exact DECIMAL ETB math, zero bid leakage)
+          required: true

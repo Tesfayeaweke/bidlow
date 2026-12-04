@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Engineering Constitution & Architecture Rules
+    url: ../../blob/main/AGENTS.md
+    about: Review non-negotiable invariants and domain rules before proposing changes.

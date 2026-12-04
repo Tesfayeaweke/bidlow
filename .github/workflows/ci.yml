@@ -1,0 +1,157 @@
+name: CI Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  governance-and-compliance:
+    name: Stage 1 Protection & Static Compliance
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify Stage 1 prototype/ is unmodified in PRs
+        if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'allow-prototype-change')
+        run: |
+          CHANGED=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" -- prototype/)
+          if [ -n "$CHANGED" ]; then
+            echo "::error::prototype/ is read-only per AGENTS.md. Add 'allow-prototype-change' label if intentional."
+            echo "$CHANGED"
+            exit 1
+          fi
+
+      - name: Audit SQL migrations for forbidden types and missing constraints
+        run: |
+          if grep -Eqi '\b(FLOAT|REAL|DOUBLE PRECISION|SERIAL|BIGSERIAL)\b' backend/migrations/*.sql; then
+            echo "::error::Forbidden floating-point or sequential integer column detected in backend/migrations/"
+            exit 1
+          fi
+          if grep -Eqi 'ON DELETE CASCADE' backend/migrations/*.sql; then
+            echo "::error::ON DELETE CASCADE is forbidden on financial tables; use ON DELETE RESTRICT"
+            exit 1
+          fi
+
+      - name: Audit Android build and source for prohibited Google Play Billing
+        run: |
+          if grep -rn --include="*.kt" --include="*.kts" --include="*.toml" "com.android.billingclient" android/ | grep -vE '^\s*//|^\s*[^:]+:[0-9]+:\s*//'; then
+            echo "::error::Google Play In-App Billing (com.android.billingclient) is strictly prohibited"
+            exit 1
+          fi
+
+  backend-and-qa-tests:
+    name: Backend Build, Migrations & QA Suite
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: howlow
+          POSTGRES_PASSWORD: howlow_dev_test
+          POSTGRES_DB: howlow_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U howlow -d howlow_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: npm ci
+
+      - name: Typecheck and build backend
+        working-directory: backend
+        run: |
+          npm run typecheck
+          npm run build
+
+      - name: Verify up/down/up PostgreSQL migrations
+        working-directory: backend
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgres://howlow:howlow_dev_test@127.0.0.1:5432/howlow_test
+          REDIS_URL: redis://127.0.0.1:6379/15
+          JWT_SECRET: ci-migration-check-secret-minimum-32-bytes
+        run: |
+          npm run migrate:up
+          npm run migrate:down
+          npm run migrate:up
+
+      - name: Run full QA test suite (Unit, Redis Lua Concurrency, ACID Ledger & Security)
+        working-directory: tests
+        env:
+          TEST_DATABASE_URL: postgres://howlow:howlow_dev_test@127.0.0.1:5432/howlow_test
+          TEST_REDIS_URL: redis://127.0.0.1:6379/15
+        run: npm test
+
+  android-build-and-test:
+    name: Android Unit Tests & Debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run Android unit tests and assemble Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest assembleDebug --no-daemon
+
+      - name: Upload Android unit test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-unit-test-results
+          path: android/app/build/test-results/testDebugUnitTest/
+          if-no-files-found: ignore
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: howlow-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
