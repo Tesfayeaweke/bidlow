@@ -144,14 +144,14 @@ jobs:
 
       - name: Upload Android unit test reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-unit-test-results
           path: android/app/build/test-results/testDebugUnitTest/
           if-no-files-found: ignore
 
       - name: Upload Debug APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: howlow-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
