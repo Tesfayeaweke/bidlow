@@ -1,0 +1,40 @@
+# Dependencies
+**/node_modules/
+.pnpm-store/
+
+# Environment & secrets (keep templates only)
+.env
+.env.*
+!.env.example
+
+# Backend build & logs
+backend/dist/
+*.tsbuildinfo
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Android & Gradle build outputs / local config
+android/.gradle/
+android/build/
+android/*/build/
+android/local.properties
+android/.idea/
+android/*.iml
+android/.cxx/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.keystore
+*.jks
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+.vscode/*
+!.vscode/extensions.json

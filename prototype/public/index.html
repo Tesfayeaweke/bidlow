@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>HOWLOW — Lowest Unique Bid</title>
+  <style>
+    @font-face {
+      font-family: 'Plus Jakarta Sans';
+      src: url('/fonts/PlusJakartaSans.woff2') format('woff2');
+      font-weight: 400 800;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Inter';
+      src: url('/fonts/Inter.woff2') format('woff2');
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: swap;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --mint-bg: #A7D7B8;
+      --screen-bg: #F6F7F9;
+      --card-bg: #FFFFFF;
+      --green: #43A047;
+      --green-dark: #388E3C;
+      --green-soft: #E8F5E9;
+      --green-text: #2E7D32;
+      --red: #EF4444;
+      --red-soft: #FEE2E2;
+      --red-text: #DC2626;
+      --text: #111827;
+      --muted: #6B7280;
+      --subtle: #9CA3AF;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--mint-bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .display-font {
+      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, sans-serif;
+      letter-spacing: -0.02em;
+    }
+    .tnum {
+      font-family: 'Inter', -apple-system, sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1, "cv02" 1, "cv03" 1, "cv04" 1, "cv11" 1;
+    }
+    .prod-thumb {
+      width: 44px; height: 44px;
+      border-radius: 13px;
+      background: #F4F6F8;
+      object-fit: contain;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+    .prod-thumb-img {
+      width: 100%; height: 100%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+    .prod-banner-wrap {
+      width: 100%;
+      height: 148px;
+      border-radius: 16px;
+      background: #F4F6F8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      overflow: hidden;
+    }
+    .prod-banner {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+      display: block;
+    }
+    .phone-frame {
+      width: 100%;
+      max-width: 400px;
+      height: min(750px, calc(100vh - 32px));
+      background-color: var(--screen-bg);
+      border-radius: 38px;
+      box-shadow: 0 24px 60px rgba(17, 24, 39, 0.18), 0 4px 16px rgba(17, 24, 39, 0.08);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+    @media (max-width: 480px) {
+      body { padding: 0; background-color: var(--screen-bg); }
+      .phone-frame { max-width: 100%; height: 100vh; border-radius: 0; box-shadow: none; }
+    }
+    .hidden { display: none !important; }
+    .soft-card {
+      background: var(--card-bg);
+      border-radius: 22px;
+      box-shadow: 0 2px 14px rgba(17, 24, 39, 0.04);
+    }
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .scroll-area::-webkit-scrollbar { display: none; }
+    .bottom-dock-wrap {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 4px 14px 14px;
+      pointer-events: none;
+      background: linear-gradient(to top, rgba(246,247,249,0.95) 60%, rgba(246,247,249,0));
+    }
+    .bottom-dock {
+      pointer-events: auto;
+      background: #FFFFFF;
+      border-radius: 26px;
+      box-shadow: 0 10px 30px rgba(17, 24, 39, 0.09);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 0;
+      color: var(--subtle);
+      cursor: pointer;
+      font-size: 10px;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+    .nav-btn.active { color: var(--green); font-weight: 700; }
+    .avatar-dot {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: var(--green-soft);
+      color: var(--green-text);
+      border: 1.5px solid rgba(67, 160, 71, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .btn {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      transition: opacity 0.15s, background-color 0.15s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: var(--green);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(67, 160, 71, 0.24);
+    }
+    .btn-primary:hover { background: var(--green-dark); }
+    .btn-soft {
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: #F3F4F6;
+      color: #374151;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 13px;
+      border: 1.5px solid transparent;
+      background: var(--screen-bg);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+      outline: none;
+    }
+    .input:focus { border-color: rgba(67, 160, 71, 0.5); background: #FFFFFF; }
+    .pill-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .hfilter-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .hfilter-btn.active {
+      background: var(--green);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: rgba(17, 24, 39, 0.42);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.center { align-items: center; padding: 16px; }
+    .sheet {
+      width: 100%;
+      background: #FFFFFF;
+      border-radius: 28px 28px 0 0;
+      padding: 18px 20px 24px;
+      max-height: 88%;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: popUp 0.22s ease-out;
+    }
+    .modal-card {
+      width: 100%;
+      background: #FFFFFF;
+      border-radius: 26px;
+      padding: 20px;
+      max-height: 85%;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      animation: popUp 0.22s ease-out;
+    }
+    @keyframes popUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="phone-frame">
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- AUTH SCREEN                                    -->
+    <!-- ══════════════════════════════════════════════ -->
+    <div id="auth-screen" style="flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;justify-content:center;gap:18px;">
+      <div style="text-align:center;">
+        <div style="width:64px;height:64px;margin:0 auto 10px;border-radius:20px;background:var(--green-soft);display:flex;align-items:center;justify-content:center;font-size:30px;">🎯</div>
+        <h1 style="font-size:24px;font-weight:800;letter-spacing:-0.02em;">HOWLOW</h1>
+        <p style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.5;">
+          Lowest Unique Bid Auction · Bid small, stay unique, win flagship prizes.
+        </p>
+      </div>
+
+      <div class="soft-card" style="padding:18px;display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;background:#F3F4F6;border-radius:12px;padding:4px;gap:4px;">
+          <button id="auth-tab-login" onclick="switchAuthTab('login')" class="btn"
+            style="flex:1;padding:8px;border-radius:9px;font-size:12px;font-weight:600;background:var(--green);color:#fff;">
+            Sign In
+          </button>
+          <button id="auth-tab-reg" onclick="switchAuthTab('register')" class="btn"
+            style="flex:1;padding:8px;border-radius:9px;font-size:12px;font-weight:600;background:transparent;color:var(--muted);">
+            Create Account
+          </button>
+        </div>
+
+        <form id="form-login" onsubmit="handleLogin(event)" style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Phone Number</label>
+            <input id="login-phone" class="input" type="tel" value="0911111111" placeholder="0911111111" required />
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">4-Digit PIN</label>
+            <input id="login-pin" class="input" type="password" value="1234" placeholder="••••" maxlength="6" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="margin-top:4px;">Continue to HOWLOW</button>
+        </form>
+
+        <form id="form-register" onsubmit="handleRegister(event)" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Full Name</label>
+            <input id="reg-name" class="input" type="text" placeholder="e.g. Dawit Bekele" required />
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Phone Number</label>
+            <input id="reg-phone" class="input" type="tel" placeholder="09xxxxxxxx" required />
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Create PIN</label>
+            <input id="reg-pin" class="input" type="password" placeholder="4+ digits" minlength="4" maxlength="6" required />
+          </div>
+          <button type="submit" class="btn btn-primary" style="margin-top:4px;">Register &amp; Get 500 ETB Bonus</button>
+        </form>
+
+        <div id="auth-error" class="hidden" style="text-align:center;font-size:12px;font-weight:600;color:var(--red-text);background:var(--red-soft);border-radius:12px;padding:8px 12px;"></div>
+      </div>
+
+      <div class="soft-card" style="padding:14px;">
+        <div style="font-size:11px;font-weight:600;color:var(--muted);text-align:center;margin-bottom:8px;">Quick Demo Login (PIN: 1234)</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+          <button onclick="quickLogin('0911111111','1234')" class="btn" style="padding:8px;border-radius:11px;background:var(--green-soft);color:var(--green-text);font-size:12px;font-weight:700;">Abebe</button>
+          <button onclick="quickLogin('0922222222','1234')" class="btn btn-soft">Kebede</button>
+          <button onclick="quickLogin('0933333333','1234')" class="btn btn-soft">Almaz</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- MAIN APP SHELL                                 -->
+    <!-- ══════════════════════════════════════════════ -->
+    <div id="app-shell" class="hidden" style="flex:1;display:flex;flex-direction:column;overflow:hidden;">
+
+      <div class="scroll-area">
+
+        <!-- ── TAB 1: HOME (Matches Left Reference Screen) ── -->
+        <section id="view-home" style="display:flex;flex-direction:column;gap:14px;">
+
+          <!-- Top Balance + Chart Card -->
+          <div class="soft-card" style="padding:18px;display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:12px;font-weight:500;color:var(--muted);">Total Balance</span>
+              <button onclick="toggleHideBalance()" class="btn" aria-label="Toggle balance"
+                style="width:30px;height:30px;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;color:#374151;">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+
+            <div>
+              <div id="home-balance" class="display-font tnum" style="font-size:30px;font-weight:800;letter-spacing:-0.03em;line-height:1.1;">500.00 ETB</div>
+              <div style="font-size:12px;font-weight:600;color:var(--green);margin-top:4px;display:flex;align-items:center;gap:4px;">
+                <span>↗</span> <span id="home-unique-count">0 unique active bids</span>
+              </div>
+            </div>
+
+            <!-- Sparkline Chart -->
+            <div style="padding-top:2px;">
+              <svg viewBox="0 0 300 62" style="width:100%;height:50px;overflow:visible;">
+                <path d="M4,54 Q14,36 20,50 T36,18 T54,15 T70,42 T86,28 T106,26 T124,17 T142,24 T160,16 T174,30"
+                  fill="none" stroke="#43A047" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="174" cy="30" r="4" fill="#43A047" />
+                <circle cx="174" cy="30" r="8" fill="#43A047" fill-opacity="0.18" />
+                <line x1="0" y1="58" x2="300" y2="58" stroke="#9CA3AF" stroke-width="1" stroke-dasharray="3 3" opacity="0.6" />
+              </svg>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div class="pill-tabs">
+              <button onclick="setHomeFilter('all')" data-hfilter="all" class="hfilter-btn active">All</button>
+              <button onclick="setHomeFilter('Phones')" data-hfilter="Phones" class="hfilter-btn">Phones</button>
+              <button onclick="setHomeFilter('Laptops')" data-hfilter="Laptops" class="hfilter-btn">Laptops</button>
+              <button onclick="setHomeFilter('Vehicles')" data-hfilter="Vehicles" class="hfilter-btn">Bajaj</button>
+              <button onclick="setHomeFilter('Ending')" data-hfilter="Ending" class="hfilter-btn">Soon</button>
+            </div>
+          </div>
+
+          <!-- Second Card: Prizes by Category (Donut + Rows) -->
+          <div class="soft-card" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <h2 style="font-size:15px;font-weight:700;">Prizes by Category</h2>
+              <button onclick="switchTab('auctions')" class="btn" style="background:none;font-size:12px;font-weight:600;color:var(--green);">View all →</button>
+            </div>
+
+            <div style="display:flex;justify-content:center;padding:0;">
+              <div style="position:relative;width:116px;height:116px;display:flex;align-items:center;justify-content:center;">
+                <svg id="donut-svg" viewBox="0 0 120 120" style="width:100%;height:100%;transform:rotate(-90deg);"></svg>
+                <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
+                  <span id="donut-total" class="display-font tnum" style="font-size:18px;font-weight:800;">655k</span>
+                  <span style="font-size:10px;color:var(--subtle);font-weight:500;">ETB Prizes</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="home-auctions-list" style="display:flex;flex-direction:column;gap:4px;"></div>
+          </div>
+        </section>
+
+        <!-- ── TAB 2: TRANSACTIONS & BIDS (Matches Right Reference Screen) ── -->
+        <section id="view-bids" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+          <div style="background:#FFFFFF;margin:-20px -16px 0;padding:18px 16px 14px;box-shadow:0 2px 10px rgba(17,24,39,0.03);display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <button onclick="switchTab('home')" class="btn" aria-label="Back to Home"
+                style="width:34px;height:34px;border-radius:50%;background:transparent;display:flex;align-items:center;justify-content:center;color:var(--text);">
+                <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+              </button>
+              <h1 style="font-size:16px;font-weight:700;">Transactions</h1>
+              <div style="width:34px;"></div>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="flex:1;background:var(--screen-bg);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:8px;">
+                <svg width="16" height="16" fill="none" stroke="#9CA3AF" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                <input id="tx-search" oninput="renderActivityList()" type="text" placeholder="Search transactions..."
+                  style="width:100%;border:none;outline:none;background:transparent;font-size:12px;color:var(--text);font-family:inherit;" />
+              </div>
+              <button onclick="cycleTxFilter()" title="Filter" class="btn"
+                style="width:40px;height:40px;border-radius:14px;background:var(--screen-bg);display:flex;align-items:center;justify-content:center;color:var(--muted);">
+                <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div id="tx-filter-chip" class="hidden" style="font-size:11px;font-weight:600;color:var(--green);padding:0 4px;"></div>
+          <div id="activity-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </section>
+
+        <!-- ── TAB 3: AUCTIONS (Goals Tab) ── -->
+        <section id="view-auctions" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:0 2px;">
+            <div>
+              <h1 style="font-size:18px;font-weight:800;">Live Auctions</h1>
+              <p style="font-size:11px;color:var(--muted);margin-top:2px;">Submit the lowest unique ETB bid to win</p>
+            </div>
+            <button onclick="openTopUpModal()" class="btn" style="padding:7px 12px;border-radius:11px;background:var(--green-soft);color:var(--green-text);font-size:12px;font-weight:700;">
+              + Top Up
+            </button>
+          </div>
+          <div id="auctions-cards" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </section>
+
+        <!-- ── TAB 4: PROFILE ── -->
+        <section id="view-profile" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="soft-card" style="padding:18px;display:flex;align-items:center;gap:14px;">
+            <div id="profile-avatar" style="width:52px;height:52px;border-radius:16px;background:var(--green-soft);color:var(--green-text);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;">A</div>
+            <div style="flex:1;min-width:0;">
+              <div id="profile-name" style="font-size:16px;font-weight:700;">Abebe</div>
+              <div id="profile-phone" style="font-size:12px;color:var(--muted);">0911111111</div>
+              <div style="display:inline-block;margin-top:4px;padding:3px 8px;border-radius:99px;background:var(--green-soft);color:var(--green-text);font-size:10px;font-weight:700;">
+                ✓ 18+ Verified · Demo Mode
+              </div>
+            </div>
+          </div>
+
+          <div class="soft-card" style="padding:16px;display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:12px;font-weight:600;color:var(--muted);">Available Balance</span>
+              <span id="profile-balance" class="tnum" style="font-size:18px;font-weight:800;color:var(--green);">500.00 ETB</span>
+            </div>
+            <button onclick="openTopUpModal()" class="btn btn-primary">💳 Add Credits (Telebirr / Chapa / M-Pesa)</button>
+          </div>
+
+          <div class="soft-card" style="padding:16px;display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:12px;font-weight:700;">🛡️ Provably Fair &amp; Connection Status</div>
+            <div id="backend-status" style="font-size:11px;color:var(--muted);background:var(--screen-bg);border-radius:12px;padding:10px;">Checking mode...</div>
+          </div>
+
+          <button onclick="logout()" class="btn soft-card" style="width:100%;padding:13px;color:var(--red-text);font-size:12px;font-weight:700;">
+            Log Out / Switch Demo User
+          </button>
+        </section>
+
+      </div>
+
+      <!-- ── FLOATING BOTTOM NAVIGATION BAR ── -->
+      <div class="bottom-dock-wrap">
+        <nav class="bottom-dock">
+          <button onclick="switchTab('home')" data-tab="home" class="nav-btn active">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Home</span>
+          </button>
+          <button onclick="switchTab('bids')" data-tab="bids" class="nav-btn">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <span>Transactions</span>
+          </button>
+          <button onclick="switchTab('auctions')" data-tab="auctions" class="nav-btn">
+            <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+            <span>Auctions</span>
+          </button>
+          <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn">
+            <div id="nav-avatar" class="avatar-dot">A</div>
+            <span>Profile</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- BID BOTTOM SHEET MODAL                         -->
+    <!-- ══════════════════════════════════════════════ -->
+    <div id="bid-modal" class="hidden modal-backdrop">
+      <div class="sheet">
+        <div style="width:40px;height:4px;background:#E5E7EB;border-radius:99px;margin:0 auto;"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+            <img id="modal-image" src="/images/galaxy-s24.jpg" alt="Auction item"
+              style="width:56px;height:56px;border-radius:15px;background:#F4F6F8;object-fit:contain;padding:4px;flex-shrink:0;" />
+            <div style="min-width:0;">
+              <h3 id="modal-title" style="font-size:16px;font-weight:800;">Samsung Galaxy S24 Ultra</h3>
+              <p id="modal-subtitle" class="tnum" style="font-size:12px;color:var(--muted);margin-top:2px;">Worth 85,000 ETB · Fee 5 ETB</p>
+            </div>
+          </div>
+          <button onclick="closeBidModal()" class="btn" style="width:30px;height:30px;border-radius:50%;background:#F3F4F6;font-size:18px;line-height:1;flex-shrink:0;">&times;</button>
+        </div>
+
+        <div style="background:var(--screen-bg);border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;font-size:12px;">
+          <span style="color:var(--muted);">Allowed Bid Range</span>
+          <span id="modal-range" style="font-weight:700;">0.01 — 50.00 ETB</span>
+        </div>
+
+        <div>
+          <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px;">Enter Secret Bid (ETB)</label>
+          <input id="bid-input" class="input" type="number" step="0.01" placeholder="e.g. 3.17" style="font-size:22px;font-weight:800;text-align:center;padding:14px;" />
+        </div>
+
+        <div id="bid-feedback" class="hidden" style="border-radius:16px;padding:12px;text-align:center;">
+          <div id="bid-feedback-title" style="font-size:14px;font-weight:800;"></div>
+          <div id="bid-feedback-sub" style="font-size:11px;margin-top:2px;"></div>
+        </div>
+
+        <button onclick="submitBid()" id="bid-submit-btn" class="btn btn-primary">Submit Secret Bid</button>
+
+        <div>
+          <div style="font-size:11px;font-weight:600;color:var(--muted);margin-bottom:6px;">Your bids on this item</div>
+          <div id="modal-my-bids" style="display:flex;flex-direction:column;gap:6px;max-height:120px;overflow-y:auto;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- RESULT AUDIT MODAL                             -->
+    <!-- ══════════════════════════════════════════════ -->
+    <div id="result-modal" class="hidden modal-backdrop center">
+      <div class="modal-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <h3 style="font-size:16px;font-weight:800;">🏆 Provably Fair Result</h3>
+          <button onclick="closeResultModal()" class="btn" style="width:30px;height:30px;border-radius:50%;background:#F3F4F6;font-size:18px;line-height:1;">&times;</button>
+        </div>
+        <div id="result-body" style="display:flex;flex-direction:column;gap:12px;"></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════ -->
+    <!-- TOP-UP MODAL                                   -->
+    <!-- ══════════════════════════════════════════════ -->
+    <div id="topup-modal" class="hidden modal-backdrop">
+      <div class="sheet">
+        <div style="width:40px;height:4px;background:#E5E7EB;border-radius:99px;margin:0 auto;"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <h3 style="font-size:16px;font-weight:800;">Top Up Credits</h3>
+          <button onclick="closeTopUpModal()" class="btn" style="width:30px;height:30px;border-radius:50%;background:#F3F4F6;font-size:18px;line-height:1;">&times;</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+          <button onclick="topUpCredits(50, 'Telebirr')" class="btn" style="padding:12px 8px;border-radius:16px;background:var(--green-soft);color:var(--green-text);font-weight:700;font-size:12px;">+50 ETB<div style="font-size:10px;font-weight:500;">Telebirr</div></button>
+          <button onclick="topUpCredits(100, 'Chapa / CBE')" class="btn" style="padding:12px 8px;border-radius:16px;background:var(--green-soft);color:var(--green-text);font-weight:700;font-size:12px;">+100 ETB<div style="font-size:10px;font-weight:500;">CBE Birr</div></button>
+          <button onclick="topUpCredits(250, 'M-Pesa')" class="btn" style="padding:12px 8px;border-radius:16px;background:var(--green-soft);color:var(--green-text);font-weight:700;font-size:12px;">+250 ETB<div style="font-size:10px;font-weight:500;">M-Pesa</div></button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const state = {
+      token: localStorage.getItem('howlow_token'),
+      user: JSON.parse(localStorage.getItem('howlow_user') || 'null'),
+      activeTab: 'home',
+      homeFilter: 'all',
+      txFilter: 'all',
+      hideBalance: false,
+      currentAuctionId: null,
+      usingLocalFallback: false,
+      auctions: [],
+      myBidsByAuction: {},
+    };
+
+    const CATEGORY_META = {
+      'Phones':   { color: '#3B9B54', bg: '#E8F5E9', img: '/images/galaxy-s24.jpg' },
+      'Laptops':  { color: '#1E88E5', bg: '#E3F2FD', img: '/images/macbook-air.jpg' },
+      'Vehicles': { color: '#FB8C00', bg: '#FFF3E0', img: '/images/bajaj-re.jpg' },
+      'General':  { color: '#8E24AA', bg: '#F3E5F5', img: '/images/galaxy-s24.jpg' },
+    };
+
+    function getCategory(title) {
+      if (/samsung|iphone|phone|galaxy/i.test(title)) return 'Phones';
+      if (/macbook|laptop/i.test(title)) return 'Laptops';
+      if (/bajaj|car|vehicle/i.test(title)) return 'Vehicles';
+      return 'General';
+    }
+
+    function getItemImage(auction) {
+      if (auction?.imageUrl) return auction.imageUrl;
+      const cat = getCategory(auction?.title || '');
+      return (CATEGORY_META[cat] || CATEGORY_META.General).img;
+    }
+
+    function cleanTitle(title) {
+      return (title || '').replace(/^[^\w]+/, '');
+    }
+
+    function getLocalStore() {
+      let raw = localStorage.getItem('howlow_demo_store_v2');
+      if (raw) return JSON.parse(raw);
+
+      const now = Date.now();
+      const seed = {
+        users: [
+          { id: 'u1', phone: '0911111111', name: 'Abebe', pin: '1234', balance: 500 },
+          { id: 'u2', phone: '0922222222', name: 'Kebede', pin: '1234', balance: 500 },
+          { id: 'u3', phone: '0933333333', name: 'Almaz', pin: '1234', balance: 500 },
+        ],
+        auctions: [
+          {
+            id: 'a1', title: 'Samsung Galaxy S24 Ultra', prize: '256GB · Titanium Black Flagship',
+            imageUrl: '/images/galaxy-s24.jpg',
+            prizeValue: 85000, bidFee: 5, minBid: 0.01, maxBid: 50,
+            status: 'active', endsAt: new Date(now + 28 * 60000).toISOString(),
+          },
+          {
+            id: 'a2', title: 'Apple MacBook Air M3', prize: '15-inch · 16GB RAM · 512GB SSD',
+            imageUrl: '/images/macbook-air.jpg',
+            prizeValue: 120000, bidFee: 10, minBid: 0.01, maxBid: 100,
+            status: 'active', endsAt: new Date(now + 55 * 60000).toISOString(),
+          },
+          {
+            id: 'a3', title: 'Bajaj RE Auto-Rickshaw', prize: 'Brand new Compact 3-wheeler · Royal Blue',
+            imageUrl: '/images/bajaj-re.jpg',
+            prizeValue: 450000, bidFee: 15, minBid: 0.01, maxBid: 200,
+            status: 'active', endsAt: new Date(now + 115 * 60000).toISOString(),
+          },
+        ],
+        bids: [
+          { id: 'b1', auctionId: 'a1', userId: 'u2', amount: 2.00, feePaid: 5, placedAt: new Date(now - 300000).toISOString() },
+          { id: 'b2', auctionId: 'a1', userId: 'u3', amount: 2.00, feePaid: 5, placedAt: new Date(now - 240000).toISOString() },
+          { id: 'b3', auctionId: 'a1', userId: 'u3', amount: 4.50, feePaid: 5, placedAt: new Date(now - 180000).toISOString() },
+          { id: 'b4', auctionId: 'a2', userId: 'u2', amount: 1.05, feePaid: 10, placedAt: new Date(now - 120000).toISOString() },
+        ],
+        results: [],
+        topups: [
+          { id: 't1', userId: 'u1', amount: 500, method: 'Starter Bonus', createdAt: new Date(now - 3600000).toISOString() },
+          { id: 't2', userId: 'u2', amount: 500, method: 'Starter Bonus', createdAt: new Date(now - 3600000).toISOString() },
+          { id: 't3', userId: 'u3', amount: 500, method: 'Starter Bonus', createdAt: new Date(now - 3600000).toISOString() },
+        ],
+      };
+      localStorage.setItem('howlow_demo_store_v2', JSON.stringify(seed));
+      return seed;
+    }
+
+    function saveLocalStore(store) {
+      localStorage.setItem('howlow_demo_store_v2', JSON.stringify(store));
+    }
+
+    async function api(method, path, body = null) {
+      if (state.usingLocalFallback) {
+        return localApi(method, path, body);
+      }
+      try {
+        const opts = { method, headers: { 'Content-Type': 'application/json' } };
+        if (state.token) opts.headers['Authorization'] = `Bearer ${state.token}`;
+        if (body) opts.body = JSON.stringify(body);
+        const res = await fetch(`/api${path}`, opts);
+        const ct = res.headers.get('content-type') || '';
+        if (!ct.includes('application/json')) throw new Error('NO_BACKEND');
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Request failed');
+        state.usingLocalFallback = false;
+        return data;
+      } catch (err) {
+        if (err.message === 'Failed to fetch' || err.message === 'NO_BACKEND' || err.name === 'TypeError') {
+          state.usingLocalFallback = true;
+          return localApi(method, path, body);
+        }
+        throw err;
+      }
+    }
+
+    function localApi(method, path, body) {
+      const db = getLocalStore();
+      const round2 = n => Math.round(n * 100) / 100;
+
+      if (method === 'POST' && path === '/auth/login') {
+        const u = db.users.find(x => x.phone === body.phone && x.pin === body.pin);
+        if (!u) throw new Error('Invalid phone or PIN (demo PIN is 1234)');
+        return { token: 'demo-' + u.id, user: { id: u.id, phone: u.phone, name: u.name, balance: u.balance } };
+      }
+      if (method === 'POST' && path === '/auth/register') {
+        if (db.users.some(x => x.phone === body.phone)) throw new Error('Phone already registered');
+        const u = { id: 'u' + Date.now(), phone: body.phone, name: body.name, pin: body.pin, balance: 500 };
+        db.users.push(u);
+        db.topups.push({ id: 't' + Date.now(), userId: u.id, amount: 500, method: 'Starter Bonus', createdAt: new Date().toISOString() });
+        saveLocalStore(db);
+        return { token: 'demo-' + u.id, user: { id: u.id, phone: u.phone, name: u.name, balance: u.balance } };
+      }
+      if (method === 'GET' && path === '/auth/me') {
+        const u = db.users.find(x => x.id === state.user?.id) || db.users[0];
+        return { id: u.id, phone: u.phone, name: u.name, balance: round2(u.balance) };
+      }
+      if (method === 'GET' && path === '/auctions') {
+        return db.auctions.map(a => {
+          const bids = db.bids.filter(b => b.auctionId === a.id);
+          const result = db.results.find(r => r.auctionId === a.id) || null;
+          return {
+            ...a,
+            timeExpired: new Date(a.endsAt) <= new Date(),
+            totalBids: bids.length,
+            totalParticipants: new Set(bids.map(b => b.userId)).size,
+            result,
+          };
+        });
+      }
+      if (method === 'GET' && path.startsWith('/auctions/')) {
+        const id = path.split('/')[2];
+        const a = db.auctions.find(x => x.id === id);
+        if (!a) throw new Error('Auction not found');
+        const bids = db.bids.filter(b => b.auctionId === id);
+        return { ...a, totalBids: bids.length, totalParticipants: new Set(bids.map(b => b.userId)).size, result: db.results.find(r => r.auctionId === id) || null };
+      }
+      if (method === 'POST' && path.endsWith('/close')) {
+        const id = path.split('/')[2];
+        const a = db.auctions.find(x => x.id === id);
+        if (!a) throw new Error('Auction not found');
+        a.status = 'closed';
+        const bids = db.bids.filter(b => b.auctionId === id);
+        const counts = {};
+        bids.forEach(b => { const k = b.amount.toFixed(2); counts[k] = (counts[k] || 0) + 1; });
+        const unique = Object.entries(counts).filter(([, c]) => c === 1).map(([amt]) => parseFloat(amt)).sort((x, y) => x - y);
+        const rev = round2(bids.reduce((s, b) => s + b.feePaid, 0));
+        let res;
+        if (unique.length === 0) {
+          res = { id: 'r' + Date.now(), auctionId: id, winnerId: null, winningBid: null, totalRevenue: rev, totalBids: bids.length, uniqueBidsCount: 0, bidDistribution: counts, message: 'No unique bids — no winner.' };
+        } else {
+          const winAmt = unique[0];
+          const winBid = bids.find(b => b.amount.toFixed(2) === winAmt.toFixed(2));
+          const winner = db.users.find(u => u.id === winBid.userId);
+          res = { id: 'r' + Date.now(), auctionId: id, winnerId: winner.id, winnerName: winner.name, winningBid: winAmt, prizeValue: a.prizeValue, totalRevenue: rev, totalBids: bids.length, uniqueBidsCount: unique.length, bidDistribution: counts, message: `${winner.name} wins ${a.title} with ${winAmt.toFixed(2)} ETB!` };
+        }
+        db.results.push(res);
+        saveLocalStore(db);
+        return res;
+      }
+      if (method === 'POST' && path === '/bids') {
+        const u = db.users.find(x => x.id === state.user.id);
+        const a = db.auctions.find(x => x.id === body.auctionId);
+        const amt = round2(parseFloat(body.amount));
+        if (!a || a.status !== 'active') throw new Error('Auction is closed');
+        if (isNaN(amt) || amt < a.minBid || amt > a.maxBid) throw new Error(`Bid must be ${a.minBid} - ${a.maxBid} ETB`);
+        if (u.balance < a.bidFee) throw new Error('Insufficient credits — top up first');
+        if (db.bids.some(b => b.auctionId === a.id && b.userId === u.id && b.amount.toFixed(2) === amt.toFixed(2))) {
+          throw new Error(`You already bid ${amt.toFixed(2)} ETB on this item`);
+        }
+        u.balance = round2(u.balance - a.bidFee);
+        const bid = { id: 'b' + Date.now(), auctionId: a.id, userId: u.id, amount: amt, feePaid: a.bidFee, placedAt: new Date().toISOString() };
+        db.bids.push(bid);
+        saveLocalStore(db);
+        const sameCount = db.bids.filter(b => b.auctionId === a.id && b.amount.toFixed(2) === amt.toFixed(2)).length;
+        return { bid: { ...bid, status: sameCount === 1 ? 'UNIQUE' : 'TAKEN' }, newBalance: u.balance };
+      }
+      if (method === 'GET' && path.startsWith('/bids/mine/')) {
+        const auctionId = path.split('/')[3];
+        return db.bids.filter(b => b.auctionId === auctionId && b.userId === state.user.id).map(b => {
+          const count = db.bids.filter(x => x.auctionId === auctionId && x.amount.toFixed(2) === b.amount.toFixed(2)).length;
+          return { ...b, status: count === 1 ? 'UNIQUE' : 'TAKEN' };
+        }).sort((x, y) => new Date(y.placedAt) - new Date(x.placedAt));
+      }
+      return [];
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+      document.getElementById('form-register').classList.toggle('hidden', isLogin);
+      document.getElementById('auth-tab-login').style.background = isLogin ? 'var(--green)' : 'transparent';
+      document.getElementById('auth-tab-login').style.color = isLogin ? '#fff' : 'var(--muted)';
+      document.getElementById('auth-tab-reg').style.background = !isLogin ? 'var(--green)' : 'transparent';
+      document.getElementById('auth-tab-reg').style.color = !isLogin ? '#fff' : 'var(--muted)';
+      document.getElementById('auth-error').classList.add('hidden');
+    }
+
+    async function quickLogin(phone, pin) {
+      document.getElementById('login-phone').value = phone;
+      document.getElementById('login-pin').value = pin;
+      try {
+        const data = await api('POST', '/auth/login', { phone, pin });
+        onAuthSuccess(data);
+      } catch (err) {
+        showAuthError(err.message);
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      try {
+        const phone = document.getElementById('login-phone').value.trim();
+        const pin = document.getElementById('login-pin').value;
+        const data = await api('POST', '/auth/login', { phone, pin });
+        onAuthSuccess(data);
+      } catch (err) {
+        showAuthError(err.message);
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      try {
+        const name = document.getElementById('reg-name').value.trim();
+        const phone = document.getElementById('reg-phone').value.trim();
+        const pin = document.getElementById('reg-pin').value;
+        const data = await api('POST', '/auth/register', { name, phone, pin });
+        onAuthSuccess(data);
+      } catch (err) {
+        showAuthError(err.message);
+      }
+    }
+
+    function showAuthError(msg) {
+      const el = document.getElementById('auth-error');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function onAuthSuccess(data) {
+      state.token = data.token;
+      state.user = data.user;
+      localStorage.setItem('howlow_token', data.token);
+      localStorage.setItem('howlow_user', JSON.stringify(data.user));
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      refreshAll();
+    }
+
+    function logout() {
+      state.token = null;
+      state.user = null;
+      localStorage.removeItem('howlow_token');
+      localStorage.removeItem('howlow_user');
+      document.getElementById('app-shell').classList.add('hidden');
+      document.getElementById('auth-screen').classList.remove('hidden');
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['home', 'bids', 'auctions', 'profile'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      if (tab === 'bids') renderActivityList();
+      if (tab === 'auctions') renderAuctionCards();
+    }
+
+    function toggleHideBalance() {
+      state.hideBalance = !state.hideBalance;
+      updateUserDisplays();
+    }
+
+    function setHomeFilter(cat) {
+      state.homeFilter = cat;
+      document.querySelectorAll('.hfilter-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.hfilter === cat);
+      });
+      renderHomeAuctions();
+    }
+
+    async function refreshAll() {
+      try {
+        const me = await api('GET', '/auth/me');
+        state.user = me;
+        localStorage.setItem('howlow_user', JSON.stringify(me));
+      } catch (e) {}
+
+      state.auctions = await api('GET', '/auctions');
+      for (const a of state.auctions) {
+        try {
+          state.myBidsByAuction[a.id] = await api('GET', `/bids/mine/${a.id}`);
+        } catch (e) { state.myBidsByAuction[a.id] = []; }
+      }
+
+      updateUserDisplays();
+      renderHomeAuctions();
+      renderAuctionCards();
+      renderActivityList();
+    }
+
+    function updateUserDisplays() {
+      const bal = Number(state.user?.balance || 0).toFixed(2);
+      document.getElementById('home-balance').textContent = state.hideBalance ? '•••••• ETB' : `${bal} ETB`;
+      document.getElementById('profile-balance').textContent = `${bal} ETB`;
+      document.getElementById('profile-name').textContent = state.user?.name || 'Player';
+      document.getElementById('profile-phone').textContent = state.user?.phone || '';
+      const initial = (state.user?.name || 'H')[0].toUpperCase();
+      document.getElementById('profile-avatar').textContent = initial;
+      document.getElementById('nav-avatar').textContent = initial;
+
+      const allMyBids = Object.values(state.myBidsByAuction).flat();
+      const uniqueCount = allMyBids.filter(b => b.status === 'UNIQUE').length;
+      document.getElementById('home-unique-count').textContent = `${uniqueCount} unique active bid${uniqueCount === 1 ? '' : 's'} · ${allMyBids.length} total`;
+
+      document.getElementById('backend-status').textContent = state.usingLocalFallback
+        ? '⚡ Interactive Preview Mode (Local Storage Engine — exact same rules as server.js)'
+        : '🟢 Connected to live Node/Express server on localhost:3000';
+    }
+
+    function renderHomeAuctions() {
+      const list = document.getElementById('home-auctions-list');
+      let items = state.auctions.slice();
+      if (state.homeFilter === 'Ending') {
+        items.sort((a, b) => new Date(a.endsAt) - new Date(b.endsAt));
+      } else if (state.homeFilter !== 'all') {
+        items = items.filter(a => getCategory(a.title) === state.homeFilter);
+      }
+
+      const totalPrize = state.auctions.reduce((s, a) => s + a.prizeValue, 0);
+      document.getElementById('donut-total').textContent = totalPrize >= 1000 ? Math.round(totalPrize / 1000) + 'k' : totalPrize;
+
+      // Render dynamic donut chart matching visible category slices
+      const donutSvg = document.getElementById('donut-svg');
+      if (donutSvg) {
+        const circ = 2 * Math.PI * 46; // ~289.03
+        const gap = items.length > 1 ? 3 : 0;
+        const listSum = items.reduce((s, a) => s + a.prizeValue, 0) || 1;
+        let offset = 0;
+        donutSvg.innerHTML = items.map(a => {
+          const cat = getCategory(a.title);
+          const meta = CATEGORY_META[cat] || CATEGORY_META.General;
+          const arc = Math.max(8, (a.prizeValue / listSum) * circ - gap);
+          const seg = `<circle cx="60" cy="60" r="46" fill="none" stroke="${meta.color}" stroke-width="14" stroke-dasharray="${arc.toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" />`;
+          offset += arc + gap;
+          return seg;
+        }).join('');
+      }
+
+      if (items.length === 0) {
+        list.innerHTML = '<div style="text-align:center;font-size:12px;color:var(--subtle);padding:12px;">No auctions in this category.</div>';
+        return;
+      }
+
+      list.innerHTML = items.map(a => {
+        const cat = getCategory(a.title);
+        const meta = CATEGORY_META[cat] || CATEGORY_META.General;
+        const imgUrl = getItemImage(a);
+        const active = a.status === 'active';
+        return `
+          <div onclick="${active ? `openBidModal('${a.id}')` : `viewResult('${a.id}')`}"
+            style="display:flex;align-items:center;justify-content:space-between;padding:8px 6px;border-radius:14px;cursor:pointer;">
+            <div style="display:flex;align-items:center;gap:11px;min-width:0;">
+              <div style="position:relative;flex-shrink:0;">
+                <div class="prod-thumb" style="display:flex;align-items:center;justify-content:center;">
+                  <img src="${imgUrl}" alt="${cleanTitle(a.title)}" class="prod-thumb-img" />
+                </div>
+                <span style="position:absolute;bottom:-1px;right:-1px;width:10px;height:10px;border-radius:50%;background:${meta.color};border:2px solid #fff;"></span>
+              </div>
+              <div style="min-width:0;">
+                <div class="display-font" style="font-size:13px;font-weight:700;color:#111827;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${cleanTitle(a.title)}</div>
+                <div class="tnum" style="font-size:11px;color:var(--subtle);margin-top:1px;">${a.bidFee} ETB fee · ${a.totalBids} bid${a.totalBids === 1 ? '' : 's'}</div>
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;margin-left:8px;">
+              <div class="tnum" style="font-size:13px;font-weight:700;color:#111827;">${a.prizeValue.toLocaleString()} ETB</div>
+              <div style="font-size:11px;font-weight:600;color:${active ? 'var(--green)' : 'var(--subtle)'};">${active ? 'Bid →' : 'Result'}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAuctionCards() {
+      const container = document.getElementById('auctions-cards');
+      container.innerHTML = state.auctions.map(a => {
+        const active = a.status === 'active';
+        const imgUrl = getItemImage(a);
+        const minsLeft = Math.max(0, Math.round((new Date(a.endsAt) - Date.now()) / 60000));
+        return `
+          <div class="soft-card" style="padding:14px;display:flex;flex-direction:column;gap:12px;">
+            <div style="position:relative;">
+              <div class="prod-banner-wrap">
+                <img src="${imgUrl}" alt="${cleanTitle(a.title)}" class="prod-banner" />
+              </div>
+              <span class="tnum" style="position:absolute;top:10px;right:10px;padding:4px 10px;border-radius:99px;font-size:10px;font-weight:700;background:${active ? 'rgba(232,245,233,0.95)' : 'rgba(243,244,246,0.95)'};color:${active ? 'var(--green-text)' : 'var(--muted)'};box-shadow:0 2px 6px rgba(0,0,0,0.06);">
+                ${active ? `${minsLeft}m left` : 'Closed'}
+              </span>
+            </div>
+
+            <div style="padding:0 2px;">
+              <div class="display-font" style="font-size:15px;font-weight:800;color:#111827;">${cleanTitle(a.title)}</div>
+              <div style="font-size:12px;color:var(--muted);margin-top:2px;">${a.prize}</div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;background:var(--screen-bg);border-radius:14px;padding:10px;">
+              <div><div style="font-size:10px;color:var(--subtle);">Worth</div><div class="tnum" style="font-size:12px;font-weight:700;">${a.prizeValue.toLocaleString()}</div></div>
+              <div><div style="font-size:10px;color:var(--subtle);">Ticket Fee</div><div class="tnum" style="font-size:12px;font-weight:700;color:var(--green);">${a.bidFee} ETB</div></div>
+              <div><div style="font-size:10px;color:var(--subtle);">Total Bids</div><div class="tnum" style="font-size:12px;font-weight:700;">${a.totalBids}</div></div>
+            </div>
+
+            <div style="display:flex;gap:8px;">
+              ${active ? `
+                <button onclick="openBidModal('${a.id}')" class="btn btn-primary" style="flex:1;padding:11px;">Place Secret Bid</button>
+                <button onclick="closeAndReveal('${a.id}')" class="btn btn-soft">Reveal Winner</button>
+              ` : `
+                <button onclick="viewResult('${a.id}')" class="btn" style="flex:1;padding:11px;border-radius:12px;background:var(--green-soft);color:var(--green-text);font-size:12px;font-weight:700;">
+                  🏆 View Winner &amp; Audit Log
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function cycleTxFilter() {
+      const order = ['all', 'UNIQUE', 'TAKEN', 'TOPUP'];
+      state.txFilter = order[(order.indexOf(state.txFilter) + 1) % order.length];
+      const chip = document.getElementById('tx-filter-chip');
+      if (state.txFilter === 'all') {
+        chip.classList.add('hidden');
+      } else {
+        chip.textContent = `Showing: ${state.txFilter}`;
+        chip.classList.remove('hidden');
+      }
+      renderActivityList();
+    }
+
+    function renderActivityList() {
+      const q = (document.getElementById('tx-search')?.value || '').toLowerCase();
+      const listEl = document.getElementById('activity-list');
+
+      const rows = [];
+      state.auctions.forEach(a => {
+        const myBids = state.myBidsByAuction[a.id] || [];
+        const imgUrl = getItemImage(a);
+        myBids.forEach(b => {
+          rows.push({
+            kind: b.status,
+            thumbHtml: `<div class="prod-thumb" style="display:flex;align-items:center;justify-content:center;"><img src="${imgUrl}" alt="${cleanTitle(a.title)}" class="prod-thumb-img" /></div>`,
+            title: `${cleanTitle(a.title)} · ${b.amount.toFixed(2)} ETB`,
+            sub: `${b.status === 'UNIQUE' ? '<span style="color:var(--green-text);font-weight:600;">Unique</span>' : '<span style="color:var(--red-text);font-weight:600;">Taken</span>'} · ${new Date(b.placedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
+            amountText: `-${b.feePaid} ETB`,
+            amountColor: 'var(--red)',
+            ts: new Date(b.placedAt).getTime(),
+          });
+        });
+      });
+
+      if (state.usingLocalFallback) {
+        const db = getLocalStore();
+        (db.topups || []).filter(t => t.userId === state.user?.id).forEach(t => {
+          rows.push({
+            kind: 'TOPUP',
+            thumbHtml: `<div style="width:44px;height:44px;border-radius:13px;background:#E3F2FD;color:#1E88E5;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>`,
+            title: `Credit Top-Up (${t.method})`,
+            sub: `Wallet · ${new Date(t.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
+            amountText: `+${t.amount} ETB`,
+            amountColor: 'var(--green)',
+            ts: new Date(t.createdAt).getTime(),
+          });
+        });
+      }
+
+      const filtered = rows
+        .filter(r => state.txFilter === 'all' || r.kind === state.txFilter)
+        .filter(r => !q || r.title.toLowerCase().includes(q) || r.sub.toLowerCase().includes(q))
+        .sort((a, b) => b.ts - a.ts);
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="soft-card" style="padding:24px;text-align:center;font-size:12px;color:var(--subtle);">No matching bids or transactions yet. Place a bid in Auctions!</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(r => `
+        <div class="soft-card" style="padding:13px 15px;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+            ${r.thumbHtml}
+            <div style="min-width:0;">
+              <div class="display-font" style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.title}</div>
+              <div style="font-size:11px;color:var(--subtle);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${r.sub}</div>
+            </div>
+          </div>
+          <div class="tnum" style="font-size:13px;font-weight:700;flex-shrink:0;color:${r.amountColor};">${r.amountText}</div>
+        </div>
+      `).join('');
+    }
+
+    function openBidModal(auctionId) {
+      state.currentAuctionId = auctionId;
+      const a = state.auctions.find(x => x.id === auctionId);
+      if (!a) return;
+      document.getElementById('modal-image').src = getItemImage(a);
+      document.getElementById('modal-image').alt = cleanTitle(a.title);
+      document.getElementById('modal-title').textContent = cleanTitle(a.title);
+      document.getElementById('modal-subtitle').textContent = `Worth ${a.prizeValue.toLocaleString()} ETB · Fee ${a.bidFee} ETB`;
+      document.getElementById('modal-range').textContent = `${a.minBid} — ${a.maxBid} ETB`;
+      document.getElementById('bid-input').value = '';
+      document.getElementById('bid-feedback').classList.add('hidden');
+      renderModalMyBids(auctionId);
+      document.getElementById('bid-modal').classList.remove('hidden');
+    }
+
+    function closeBidModal() {
+      document.getElementById('bid-modal').classList.add('hidden');
+      state.currentAuctionId = null;
+    }
+
+    function renderModalMyBids(auctionId) {
+      const list = state.myBidsByAuction[auctionId] || [];
+      const el = document.getElementById('modal-my-bids');
+      if (list.length === 0) {
+        el.innerHTML = '<div style="font-size:11px;color:var(--subtle);">No bids placed yet on this item.</div>';
+        return;
+      }
+      el.innerHTML = list.map(b => `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:11px;font-size:12px;background:${b.status === 'UNIQUE' ? 'var(--green-soft)' : 'var(--red-soft)'};color:${b.status === 'UNIQUE' ? 'var(--green-text)' : 'var(--red-text)'};">
+          <span style="font-weight:700;">${b.amount.toFixed(2)} ETB</span>
+          <span style="font-weight:700;">${b.status === 'UNIQUE' ? '✅ UNIQUE' : '❌ TAKEN'}</span>
+        </div>
+      `).join('');
+    }
+
+    async function submitBid() {
+      const raw = document.getElementById('bid-input').value;
+      if (!raw) return;
+      const fb = document.getElementById('bid-feedback');
+      const fbTitle = document.getElementById('bid-feedback-title');
+      const fbSub = document.getElementById('bid-feedback-sub');
+
+      try {
+        const res = await api('POST', '/bids', { auctionId: state.currentAuctionId, amount: parseFloat(raw) });
+        const unique = res.bid.status === 'UNIQUE';
+        fb.style.background = unique ? 'var(--green-soft)' : 'var(--red-soft)';
+        fb.style.color = unique ? 'var(--green-text)' : 'var(--red-text)';
+        fbTitle.textContent = unique ? '✅ UNIQUE BID!' : '❌ TAKEN — Duplicate!';
+        fbSub.textContent = unique ? 'No one else picked this amount yet.' : 'Another player already picked this amount.';
+        fb.classList.remove('hidden');
+        document.getElementById('bid-input').value = '';
+        await refreshAll();
+        renderModalMyBids(state.currentAuctionId);
+      } catch (err) {
+        fb.style.background = 'var(--red-soft)';
+        fb.style.color = 'var(--red-text)';
+        fbTitle.textContent = '⚠️ ' + err.message;
+        fbSub.textContent = '';
+        fb.classList.remove('hidden');
+      }
+    }
+
+    async function closeAndReveal(auctionId) {
+      const result = await api('POST', `/auctions/${auctionId}/close`);
+      await refreshAll();
+      showResultModal(result);
+    }
+
+    async function viewResult(auctionId) {
+      const a = state.auctions.find(x => x.id === auctionId);
+      if (a?.result) showResultModal(a.result);
+    }
+
+    function showResultModal(res) {
+      const dist = Object.entries(res.bidDistribution || {}).sort(([a], [b]) => parseFloat(a) - parseFloat(b));
+      document.getElementById('result-body').innerHTML = `
+        <div style="border-radius:18px;padding:16px;text-align:center;background:${res.winnerId ? 'var(--green-soft)' : '#F3F4F6'};color:${res.winnerId ? 'var(--green-text)' : '#374151'};">
+          <div style="font-size:26px;margin-bottom:4px;">${res.winnerId ? '🏆' : '😔'}</div>
+          <div style="font-size:13px;font-weight:700;">${res.message}</div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;background:var(--screen-bg);border-radius:14px;padding:10px;">
+          <div><div style="font-size:10px;color:var(--subtle);">Total Bids</div><div style="font-size:12px;font-weight:700;">${res.totalBids}</div></div>
+          <div><div style="font-size:10px;color:var(--subtle);">Unique</div><div style="font-size:12px;font-weight:700;color:var(--green);">${res.uniqueBidsCount}</div></div>
+          <div><div style="font-size:10px;color:var(--subtle);">Revenue</div><div style="font-size:12px;font-weight:700;">${res.totalRevenue} ETB</div></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;max-height:150px;overflow-y:auto;">
+          <div style="font-size:11px;font-weight:600;color:var(--muted);">Audit Distribution</div>
+          ${dist.map(([amt, count]) => `
+            <div style="display:flex;justify-content:space-between;padding:7px 12px;border-radius:10px;font-size:12px;background:${res.winningBid === parseFloat(amt) ? 'var(--green-soft)' : 'var(--screen-bg)'};color:${res.winningBid === parseFloat(amt) ? 'var(--green-text)' : 'var(--text)'};font-weight:${res.winningBid === parseFloat(amt) ? '700' : '500'};">
+              <span>${amt} ETB</span>
+              <span>×${count} ${res.winningBid === parseFloat(amt) ? '🏆 Winner' : count === 1 ? '· unique' : '· eliminated'}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      document.getElementById('result-modal').classList.remove('hidden');
+    }
+
+    function closeResultModal() {
+      document.getElementById('result-modal').classList.add('hidden');
+    }
+
+    function openTopUpModal() { document.getElementById('topup-modal').classList.remove('hidden'); }
+    function closeTopUpModal() { document.getElementById('topup-modal').classList.add('hidden'); }
+
+    async function topUpCredits(amount, method) {
+      if (state.usingLocalFallback) {
+        const db = getLocalStore();
+        const u = db.users.find(x => x.id === state.user.id);
+        u.balance += amount;
+        db.topups.push({ id: 't' + Date.now(), userId: u.id, amount, method, createdAt: new Date().toISOString() });
+        saveLocalStore(db);
+      }
+      closeTopUpModal();
+      await refreshAll();
+    }
+
+    if (state.token && state.user) {
+      document.getElementById('auth-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+      refreshAll();
+    }
+  </script>
+</body>
+</html>
