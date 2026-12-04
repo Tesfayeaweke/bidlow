@@ -1,0 +1,11 @@
+{
+  "name": "howlow-tests",
+  "version": "2.0.0",
+  "description": "Adversarial QA, Redis Lua Concurrency, Ledger ACID & Compliance Tests for HOWLOW",
+  "scripts": {
+    "test": "NODE_PATH=../backend/node_modules ../backend/node_modules/.bin/tsx --test --test-concurrency=1 unit/money-and-winner.test.ts integration/redis-lua-concurrency.test.ts integration/ledger-acid.test.ts security/compliance-audit.test.ts",
+    "test:unit": "NODE_PATH=../backend/node_modules ../backend/node_modules/.bin/tsx --test unit/money-and-winner.test.ts",
+    "test:integration": "NODE_PATH=../backend/node_modules ../backend/node_modules/.bin/tsx --test --test-concurrency=1 integration/redis-lua-concurrency.test.ts integration/ledger-acid.test.ts",
+    "test:security": "NODE_PATH=../backend/node_modules ../backend/node_modules/.bin/tsx --test security/compliance-audit.test.ts"
+  }
+}
